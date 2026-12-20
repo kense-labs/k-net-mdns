@@ -1,0 +1,8 @@
+{
+  "scope": "mDNS/DNS-SD 局域网服务发现记录解析（.local 域与 _tcp/_udp 服务校验、过期过滤及端口边界）。",
+  "domain": "服务类型匹配、.local 域校验、端口 0..65536 与 TTL 过期/有效时间组合。",
+  "mutant": [
+    "port < 1 || port > 65535",
+    "port < 0 || port > 65535"
+  ]
+}
