@@ -1,6 +1,6 @@
 namespace net_mdns;
 import std;
-import .internal.core;
+import .internal.net_mdns_core;
 
 struct MdnsResult {
     ok:         bool = false,
@@ -26,7 +26,7 @@ fn discover_service(
     now_sec:      i64,
     host_out:     u8[>..]&,
 ) -> MdnsResult {
-    if !core::valid_service_type(want_service) {
+    if !net_mdns_core::valid_service_type(want_service) {
         return MdnsResult { ok: false, rc: 1, .. };
     }
     var matched:   i64 = 0;
@@ -40,20 +40,20 @@ fn discover_service(
         if i == records.len || records[i] == 10 {
             if i > start {
                 let line = records[start..i];
-                let p1 = core::find_char(line, 124, 0);
+                let p1 = net_mdns_core::find_char(line, 124, 0);
                 if p1 <= 0 { return MdnsResult { ok: false, rc: 2, .. }; }
-                let p2 = core::find_char(line, 124, p1 + 1);
+                let p2 = net_mdns_core::find_char(line, 124, p1 + 1);
                 if p2 <= p1 + 1 { return MdnsResult { ok: false, rc: 2, .. }; }
-                let p3 = core::find_char(line, 124, p2 + 1);
+                let p3 = net_mdns_core::find_char(line, 124, p2 + 1);
                 if p3 <= p2 + 1 { return MdnsResult { ok: false, rc: 2, .. }; }
-                let p4 = core::find_char(line, 124, p3 + 1);
+                let p4 = net_mdns_core::find_char(line, 124, p3 + 1);
                 if p4 <= p3 + 1 || p4 + 1 >= line.len { return MdnsResult { ok: false, rc: 2, .. }; }
 
                 let svc = line[p1 + 1..p2];
                 let host = line[p2 + 1..p3];
-                let port = core::parse_i64(line[p3 + 1..p4]);
-                let exp_at = core::parse_i64(line[p4 + 1..line.len]);
-                if port < 1 || port > 65535 || !core::has_suffix(host, ".local") || exp_at < 0 {
+                let port = net_mdns_core::parse_i64(line[p3 + 1..p4]);
+                let exp_at = net_mdns_core::parse_i64(line[p4 + 1..line.len]);
+                if port < 1 || port > 65535 || !net_mdns_core::has_suffix(host, ".local") || exp_at < 0 {
                     return MdnsResult { ok: false, rc: 3, .. };
                 }
                 if svc == want_service && exp_at > now_sec {

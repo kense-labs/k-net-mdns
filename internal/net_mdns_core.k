@@ -1,4 +1,4 @@
-namespace core;
+namespace net_mdns_core;
 import std;
 
 fn has_suffix(s: const u8[:], suf: const u8[:]) -> bool {
