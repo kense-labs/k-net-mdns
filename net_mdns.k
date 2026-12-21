@@ -39,7 +39,7 @@ fn discover_service(
     for i in 0..records.len + 1 {
         if i == records.len || records[i] == 10 {
             if i > start {
-                let line = records[start..i];
+                let line = net_mdns_core::_k_sub(records[..], start, i);
                 let p1 = net_mdns_core::find_char(line, 124, 0);
                 if p1 <= 0 { return MdnsResult { ok: false, rc: 2, .. }; }
                 let p2 = net_mdns_core::find_char(line, 124, p1 + 1);
@@ -49,10 +49,10 @@ fn discover_service(
                 let p4 = net_mdns_core::find_char(line, 124, p3 + 1);
                 if p4 <= p3 + 1 || p4 + 1 >= line.len { return MdnsResult { ok: false, rc: 2, .. }; }
 
-                let svc = line[p1 + 1..p2];
-                let host = line[p2 + 1..p3];
-                let port = net_mdns_core::parse_i64(line[p3 + 1..p4]);
-                let exp_at = net_mdns_core::parse_i64(line[p4 + 1..line.len]);
+                let svc = net_mdns_core::_k_sub(line, p1 + 1, p2);
+                let host = net_mdns_core::_k_sub(line, p2 + 1, p3);
+                let port = net_mdns_core::parse_i64(net_mdns_core::_k_sub(line, p3 + 1, p4));
+                let exp_at = net_mdns_core::parse_i64(net_mdns_core::_k_sub(line, p4 + 1, line.len));
                 if port < 1 || port > 65535 || !net_mdns_core::has_suffix(host, ".local") || exp_at < 0 {
                     return MdnsResult { ok: false, rc: 3, .. };
                 }
@@ -73,6 +73,6 @@ fn discover_service(
         return MdnsResult { ok: false, rc: 4, .. };
     }
     host_out.clear();
-    host_out.append(records[best_hs..best_he]);
+    host_out.append(net_mdns_core::_k_sub(records[..], best_hs, best_he));
     return MdnsResult { ok: true, rc: 0, matched: matched, port: best_port, expires_at: best_exp };
 }
